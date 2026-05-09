@@ -1,0 +1,385 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Service Cashflow Portfolio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23080b12'/%3E%3Cpath d='M16 42h32M18 34l10-10 8 8 11-15' stroke='%237dd3fc' stroke-width='5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      --bg: #080b12;
+      --panel: rgba(255, 255, 255, 0.055);
+      --panel-strong: rgba(255, 255, 255, 0.09);
+      --line: rgba(255, 255, 255, 0.14);
+      --text: #f8fafc;
+      --muted: #a9b4c7;
+      --soft: #dbeafe;
+      --accent: #7dd3fc;
+      --accent-2: #a7f3d0;
+      --warn: #fef3c7;
+      --shadow: 0 24px 80px rgba(0, 0, 0, 0.34);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, "Microsoft YaHei", sans-serif;
+      background:
+        radial-gradient(circle at 78% 8%, rgba(125, 211, 252, 0.22), transparent 30%),
+        radial-gradient(circle at 12% 22%, rgba(167, 243, 208, 0.14), transparent 28%),
+        linear-gradient(180deg, #080b12 0%, #0f172a 48%, #101827 100%);
+      color: var(--text);
+    }
+
+    a { color: inherit; }
+    .wrap { width: min(1180px, calc(100% - 40px)); margin: 0 auto; }
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(18px);
+      background: rgba(8, 11, 18, 0.76);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav {
+      height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+    .brand { font-weight: 800; letter-spacing: -0.03em; }
+    .navlinks { display: flex; gap: 16px; color: var(--muted); font-size: 14px; }
+    .navlinks a { text-decoration: none; }
+    .navlinks a:hover { color: var(--text); }
+
+    .hero {
+      min-height: calc(100svh - 68px);
+      display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(360px, 0.9fr);
+      align-items: center;
+      gap: 56px;
+      padding: 72px 0;
+    }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--accent-2);
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--accent-2);
+      box-shadow: 0 0 24px var(--accent-2);
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(48px, 8vw, 98px);
+      line-height: 0.92;
+      letter-spacing: -0.075em;
+    }
+    .hero-copy {
+      margin: 24px 0 0;
+      max-width: 690px;
+      color: var(--muted);
+      font-size: clamp(17px, 2vw, 21px);
+      line-height: 1.72;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 34px; }
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 18px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.06);
+      transition: transform .18s ease, background .18s ease, border-color .18s ease;
+    }
+    .button.primary {
+      color: #04111d;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2));
+      border-color: transparent;
+      font-weight: 800;
+    }
+    .button:hover { transform: translateY(-2px); border-color: rgba(255, 255, 255, 0.32); }
+
+    .command-board {
+      position: relative;
+      min-height: 520px;
+      border: 1px solid var(--line);
+      border-radius: 32px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.035));
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .command-board::before {
+      content: "";
+      position: absolute;
+      inset: -1px;
+      background:
+        linear-gradient(90deg, transparent 0 92%, rgba(125, 211, 252, .12) 92% 93%, transparent 93%),
+        linear-gradient(0deg, transparent 0 90%, rgba(167, 243, 208, .08) 90% 91%, transparent 91%);
+      background-size: 56px 56px;
+      opacity: .46;
+    }
+    .board-inner { position: relative; padding: 28px; }
+    .board-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 34px;
+      color: var(--muted);
+      font-size: 13px;
+    }
+    .lights { display: flex; gap: 7px; }
+    .lights span { width: 10px; height: 10px; border-radius: 50%; background: #334155; }
+    .lights span:nth-child(1) { background: #7dd3fc; }
+    .lights span:nth-child(2) { background: #a7f3d0; }
+    .lights span:nth-child(3) { background: #fef3c7; }
+    .metric {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: end;
+      padding: 18px 0;
+      border-top: 1px solid var(--line);
+    }
+    .metric:first-of-type { border-top: 0; }
+    .metric strong { display: block; font-size: 15px; }
+    .metric span { display: block; margin-top: 6px; color: var(--muted); font-size: 13px; line-height: 1.5; }
+    .metric b { color: var(--accent); font-size: 25px; letter-spacing: -0.04em; }
+
+    section { padding: 92px 0; }
+    .section-kicker { color: var(--accent); font-size: 13px; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
+    h2 { margin: 10px 0 18px; font-size: clamp(34px, 5vw, 58px); line-height: 1; letter-spacing: -0.055em; }
+    .section-copy { max-width: 760px; color: var(--muted); font-size: 18px; line-height: 1.75; }
+
+    .service-list { margin-top: 44px; border-top: 1px solid var(--line); }
+    .service {
+      display: grid;
+      grid-template-columns: minmax(220px, .78fr) minmax(0, 1fr) 170px;
+      gap: 28px;
+      padding: 30px 0;
+      border-bottom: 1px solid var(--line);
+      align-items: start;
+    }
+    .service h3 { margin: 0; font-size: 24px; letter-spacing: -0.03em; }
+    .service p { margin: 0; color: var(--muted); line-height: 1.7; }
+    .price { color: var(--accent-2); font-weight: 800; text-align: right; }
+    .path {
+      display: inline-block;
+      margin-top: 12px;
+      font-family: Consolas, ui-monospace, monospace;
+      color: var(--soft);
+      font-size: 12px;
+      word-break: break-all;
+    }
+
+    .proof-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+      margin-top: 42px;
+    }
+    .proof {
+      min-height: 190px;
+      padding: 24px;
+      border-radius: 24px;
+      border: 1px solid var(--line);
+      background: var(--panel);
+    }
+    .proof b { display: block; margin-bottom: 14px; color: var(--accent-2); }
+    .proof p { margin: 0; color: var(--muted); line-height: 1.65; }
+
+    .workflow {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1px;
+      margin-top: 42px;
+      border: 1px solid var(--line);
+      border-radius: 28px;
+      overflow: hidden;
+      background: var(--line);
+    }
+    .step { padding: 24px; background: rgba(8, 11, 18, .72); }
+    .step span { color: var(--accent); font-weight: 900; }
+    .step h3 { margin: 18px 0 10px; font-size: 20px; }
+    .step p { margin: 0; color: var(--muted); line-height: 1.6; }
+
+    .guardrail {
+      margin-top: 42px;
+      padding: 24px;
+      border: 1px solid rgba(254, 243, 199, .28);
+      border-radius: 24px;
+      background: rgba(254, 243, 199, .06);
+      color: var(--warn);
+      line-height: 1.7;
+    }
+
+    .final {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 28px;
+      align-items: center;
+      padding: 36px;
+      border-radius: 32px;
+      border: 1px solid var(--line);
+      background: linear-gradient(135deg, rgba(125, 211, 252, .14), rgba(167, 243, 208, .08));
+      box-shadow: var(--shadow);
+    }
+    .final h2 { margin-top: 0; }
+    .final p { margin-bottom: 0; color: var(--muted); line-height: 1.7; }
+
+    @media (max-width: 860px) {
+      .navlinks { display: none; }
+      .hero { grid-template-columns: 1fr; padding: 52px 0; }
+      .command-board { min-height: auto; }
+      .service { grid-template-columns: 1fr; gap: 12px; }
+      .price { text-align: left; }
+      .proof-grid, .workflow { grid-template-columns: 1fr; }
+      .final { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <nav class="wrap nav" aria-label="主导航">
+      <div class="brand">Agent Order Machine</div>
+      <div class="navlinks">
+        <a href="#services">服务</a>
+        <a href="#proof">样品</a>
+        <a href="#workflow">流程</a>
+        <a href="service-intake-non-code.html">Intake</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="wrap hero" data-testid="hero">
+      <div>
+        <div class="eyebrow">Human-gated AI delivery system</div>
+        <h1>把小型业务任务做成可交付订单。</h1>
+        <p class="hero-copy">这不是泛 AI 聊天壳，也不是先做 SaaS。当前路线是用 Codex 做本地样品、客户交付包、线索打分、报告和审批队列；真实外发、账号、付款和平台动作仍由人工确认。</p>
+        <div class="actions">
+          <a class="button primary" href="service-intake-non-code.html">打开客户 Intake</a>
+          <a class="button" href="outputs/service-cashflow/">查看交付包目录</a>
+          <a class="button" href="#services">看服务线</a>
+        </div>
+      </div>
+
+      <aside class="command-board" aria-label="当前资产状态">
+        <div class="board-inner">
+          <div class="board-head">
+            <span>LOCAL PORTFOLIO STATUS</span>
+            <div class="lights" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <div class="metric">
+            <div><strong>可展示服务样品</strong><span>数据清洗、自动化、调研、QA、采集 Actor</span></div>
+            <b>5</b>
+          </div>
+          <div class="metric">
+            <div><strong>客户可读交付物</strong><span>XLSX、PPTX、DOCX、ZIP、本地 HTML</span></div>
+            <b>4+</b>
+          </div>
+          <div class="metric">
+            <div><strong>外部动作策略</strong><span>先排队、先审查、再由你授权发送</span></div>
+            <b>Gate</b>
+          </div>
+          <div class="metric">
+            <div><strong>优先推的首单类型</strong><span>表格清洗 + Dashboard，信任门槛最低</span></div>
+            <b>$50+</b>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="wrap" id="services">
+      <div class="section-kicker">Service lines</div>
+      <h2>先卖可验收的小交付，再逐步做维护。</h2>
+      <p class="section-copy">每条服务都对应一个本地样品目录和可复用交付模板。报价不追求一开始很高，先用清晰边界和可见样品建立信任。</p>
+
+      <div class="service-list" data-testid="service-list">
+        <article class="service">
+          <h3>表格 / 数据清洗 / Dashboard</h3>
+          <p>脏 CSV/XLSX 清洗、去重、字段标准化、异常队列、KPI 摘要和可重复脚本。适合新账号首单，因为客户最容易判断结果。</p>
+          <div class="price">$50-$500</div>
+          <span class="path">portfolio/samples/spreadsheet-cleanup-sample</span>
+        </article>
+        <article class="service">
+          <h3>工作流自动化</h3>
+          <p>把 Google Sheets、Gmail、Slack、Notion、Airtable、n8n/Make/Zapier 串起来，先做流程审计，再做一个可维护自动化。</p>
+          <div class="price">$250-$750</div>
+          <span class="path">portfolio/samples/automation-workflow-sample</span>
+        </article>
+        <article class="service">
+          <h3>市场调研 / GEO 报告</h3>
+          <p>竞品表、定价分析、AI 搜索可见度、短 deck 和行动建议。适合创业者、小公司和营销团队。</p>
+          <div class="price">$99-$750</div>
+          <span class="path">portfolio/samples/research-geo-sample</span>
+        </article>
+        <article class="service">
+          <h3>网站 QA / UX 审计</h3>
+          <p>模拟真实用户走关键流程，输出截图、严重程度、复现步骤、修复建议，作为低门槛获客入口。</p>
+          <div class="price">$30-$500</div>
+          <span class="path">portfolio/samples/website-qa-sample</span>
+        </article>
+        <article class="service">
+          <h3>Apify Actor / 数据采集</h3>
+          <p>针对允许采集的公开页面，做可重复运行的数据采集/监控 Actor，输出 CSV/JSON 和运行说明。</p>
+          <div class="price">$300-$2,000</div>
+          <span class="path">portfolio/samples/apify-data-actor-sample</span>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap" id="proof">
+      <div class="section-kicker">Proof assets</div>
+      <h2>已经准备好的客户侧证据。</h2>
+      <p class="section-copy">这些文件是平台服务页、proposal 附件、客户沟通时可以引用的本地资产。发布或发送前仍需要你确认。</p>
+      <div class="proof-grid">
+        <div class="proof"><b>Spreadsheet sample</b><p>清洗前后 CSV、XLSX dashboard、异常队列、清洗日志和客户交付报告。</p></div>
+        <div class="proof"><b>Research deck</b><p>竞品/GEO 报告样品和 PPTX deck，用来证明调研可以包装成交付物。</p></div>
+        <div class="proof"><b>Service catalog</b><p>DOCX 服务目录，包含服务范围、价格带、交付边界和平台文案基础。</p></div>
+      </div>
+    </section>
+
+    <section class="wrap" id="workflow">
+      <div class="section-kicker">Operating model</div>
+      <h2>我能自动做的，和必须你确认的，已经分开。</h2>
+      <div class="workflow">
+        <div class="step"><span>01</span><h3>找机会</h3><p>本地脚本和联网检索生成线索，按预算、清晰度、可交付性打分。</p></div>
+        <div class="step"><span>02</span><h3>做草稿</h3><p>自动匹配样品、生成 proposal、报价、交付计划和风险边界。</p></div>
+        <div class="step"><span>03</span><h3>进队列</h3><p>所有外部动作进入审批队列，避免误发、乱投、过度承诺。</p></div>
+        <div class="step"><span>04</span><h3>交付复盘</h3><p>拿到客户输入后建立交付目录，产出报告、附件、case study 和复购包。</p></div>
+      </div>
+      <div class="guardrail">
+        <strong>当前边界：</strong>不做违规全自动投标机器人，不做假账号/假评价，不绕过验证码，不把 API key 或 cookie 写进项目文件。账号、付款、OAuth、真实客户发送动作由你授权。
+      </div>
+    </section>
+
+    <section class="wrap">
+      <div class="final">
+        <div>
+          <h2>下一步：用真实平台账号测试获客。</h2>
+          <p>如果你提供 Upwork/Fiverr/Contra 的账号基础信息和是否允许发送的边界，我可以继续把服务页、proposal、报价和附件全部排队到可审核状态。</p>
+        </div>
+        <a class="button primary" href="service-intake-non-code.html">生成第一条 Intake</a>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

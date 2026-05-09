@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Non-code Service Intake</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232563eb'/%3E%3Cpath d='M19 18h26M19 31h26M19 44h16' stroke='white' stroke-width='5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
+  <style>
+    body { font-family: Arial, "Microsoft YaHei", sans-serif; margin: 0; background: #f8fafc; color: #0f172a; }
+    main { max-width: 960px; margin: 0 auto; padding: 42px 22px; }
+    nav { margin-bottom: 24px; }
+    nav a { color: #2563eb; text-decoration: none; font-weight: 700; }
+    h1 { font-size: 38px; margin-bottom: 8px; letter-spacing: -0.04em; }
+    p { line-height: 1.7; color: #475569; }
+    form { background: white; border: 1px solid #e2e8f0; border-radius: 18px; padding: 24px; box-shadow: 0 10px 28px rgba(15,23,42,.06); }
+    label { display: block; font-weight: 700; margin-top: 18px; }
+    input, select, textarea { width: 100%; margin-top: 7px; padding: 11px; border: 1px solid #cbd5e1; border-radius: 10px; font-size: 15px; }
+    input:focus, select:focus, textarea:focus { outline: 3px solid #bfdbfe; border-color: #2563eb; }
+    textarea { min-height: 110px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    button { margin-top: 22px; padding: 12px 16px; border: 0; border-radius: 10px; background: #2563eb; color: white; font-weight: 700; cursor: pointer; }
+    pre { white-space: pre-wrap; background: #0f172a; color: #e5e7eb; padding: 18px; border-radius: 14px; margin-top: 22px; }
+    .hint { padding: 14px 16px; border-radius: 14px; background: #eff6ff; border: 1px solid #bfdbfe; color: #1e3a8a; }
+    .error { display: none; margin-top: 18px; color: #991b1b; background: #fef2f2; border: 1px solid #fecaca; border-radius: 12px; padding: 12px; }
+    .copy { background: #0f172a; }
+    @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <main>
+    <nav><a href="service-cashflow.html">← 返回服务作品集</a></nav>
+    <h1>非代码服务 Intake</h1>
+    <p>本地表单，不会联网提交。用途：把客户需求整理成可复制的 intake 文本，之后放入交付目录或 proposal 草稿。</p>
+    <p class="hint">建议真实接单前至少填：客户/项目名、服务类型、输入、输出、成功标准。账号、付款、API key、OAuth 不写在这里。</p>
+    <form id="intake">
+      <div class="grid">
+        <label>客户/项目名
+          <input name="client" placeholder="demo-client" required>
+        </label>
+        <label>服务类型
+          <select name="service">
+            <option>spreadsheet-cleanup</option>
+            <option>workflow-automation</option>
+            <option>research-geo</option>
+            <option>website-qa</option>
+            <option>data-extraction</option>
+          </select>
+        </label>
+      </div>
+      <label>当前输入是什么？
+        <textarea name="input" placeholder="CSV、网站 URL、当前流程、竞品列表、目标公开页面等" required></textarea>
+      </label>
+      <label>期望输出是什么？
+        <textarea name="output" placeholder="清洗后的表、dashboard、自动化流程、报告、QA bug 表、CSV/JSON" required></textarea>
+      </label>
+      <div class="grid">
+        <label>预算
+          <input name="budget" placeholder="$150-$500">
+        </label>
+        <label>截止时间
+          <input name="deadline" placeholder="48 hours / next Friday">
+        </label>
+      </div>
+      <label>成功标准
+        <textarea name="success" placeholder="客户如何判断这次交付成功？" required></textarea>
+      </label>
+      <label>风险/限制
+        <textarea name="risk" placeholder="隐私数据、账号权限、目标网站 ToS、是否允许自动发送消息等"></textarea>
+      </label>
+      <button type="button" onclick="make()">生成 intake 文本</button>
+      <button class="copy" type="button" onclick="copyOut()">复制结果</button>
+    </form>
+    <div class="error" id="err"></div>
+    <pre id="out"></pre>
+  </main>
+  <script>
+    function make() {
+      const form = document.getElementById('intake');
+      const required = [...form.querySelectorAll('[required]')].filter(el => !el.value.trim());
+      const err = document.getElementById('err');
+      if (required.length) {
+        err.style.display = 'block';
+        err.textContent = '请先补齐必填项：客户/项目名、当前输入、期望输出、成功标准。';
+        required[0].focus();
+        return;
+      }
+      err.style.display = 'none';
+      const data = Object.fromEntries(new FormData(document.getElementById('intake')).entries());
+      document.getElementById('out').textContent =
+`# Intake
+
+Client: ${data.client || 'TBD'}
+Service line: ${data.service}
+
+## Current input
+
+${data.input || 'TBD'}
+
+## Desired output
+
+${data.output || 'TBD'}
+
+## Budget
+
+${data.budget || 'TBD'}
+
+## Deadline
+
+${data.deadline || 'TBD'}
+
+## Success criteria
+
+${data.success || 'TBD'}
+
+## Risks / boundaries
+
+${data.risk || 'TBD'}
+`;
+    }
+
+    async function copyOut() {
+      const out = document.getElementById('out').textContent.trim();
+      const err = document.getElementById('err');
+      if (!out) {
+        err.style.display = 'block';
+        err.textContent = '还没有生成 intake 文本。';
+        return;
+      }
+      await navigator.clipboard.writeText(out);
+      err.style.display = 'block';
+      err.textContent = '已复制到剪贴板。';
+    }
+  </script>
+</body>
+</html>
