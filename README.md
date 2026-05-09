@@ -1,4 +1,4 @@
-﻿# Agent Order Machine Portfolio
+# Operations Delivery Portfolio
 
 Public portfolio for small operations services:
 
@@ -9,4 +9,4 @@ Public portfolio for small operations services:
 - public data extraction actor samples
 
 This repository contains only public-facing sample pages. Client data, API keys,
-local queues, private reports, and delivery workspaces are intentionally excluded.
+local queues, private reports, scripts, and delivery workspaces are intentionally excluded.
